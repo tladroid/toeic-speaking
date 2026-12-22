@@ -1703,6 +1703,7 @@
     });
     $("#tabPractice").addEventListener("click", function () { switchTab("practice"); });
     $("#tabTemplates").addEventListener("click", function () { switchTab("templates"); });
+    window.addEventListener("hashchange", applyDeepLink);
     $("#themeBtn").addEventListener("click", function () {
       var cur = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
       setTheme(cur === "dark" ? "light" : "dark", true);
@@ -1928,6 +1929,27 @@
     renderTemplatesView();
     bindEvents();
     switchTab("practice");
+    applyDeepLink();
+  }
+
+  /* 주소 끝 #hash 로 특정 화면을 바로 열기 (미니앱 바로가기에서 사용)
+     #templates → 템플릿·구문 암기, #daily → 오늘의 데일리, #mockA / #mockB → 모의고사 시작 */
+  function applyDeepLink() {
+    var h = String(location.hash || "").replace(/^#\/?/, "").toLowerCase();
+    if (!h) return;
+    if (h === "templates") {
+      switchTab("templates");
+    } else if (h === "daily") {
+      switchTab("templates");
+      var el = $("#dailySection");
+      if (el && el.scrollIntoView) { try { el.scrollIntoView(); } catch (e) {} }
+    } else if (h === "mocka") {
+      switchTab("practice");
+      startSession("mock", "A");
+    } else if (h === "mockb") {
+      switchTab("practice");
+      startSession("mock", "B");
+    }
   }
 
   function loadMemo() {
